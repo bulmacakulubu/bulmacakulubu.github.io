@@ -532,6 +532,12 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-screen overflow-hidden font-sans relative" style={{ backgroundColor: 'var(--bg-primary)', color: 'var(--text-primary)' }}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[var(--accent-color)] focus:text-[var(--accent-contrast)] focus:font-bold focus:text-xs focus:shadow-lg"
+      >
+        {settings.language === 'tr' ? 'Ana içeriğe atla' : 'Skip to main content'}
+      </a>
       <FlyingBird />
 
       {/* Floating HUD Capsule in Zen / Focus Mode */}
@@ -677,15 +683,16 @@ export default function App() {
       <main className="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
         {/* Top Ticker Stats Bar */}
         <header className={`${isZenMode ? 'hidden' : 'px-2.5 sm:px-4 py-2 border-b flex items-center justify-between shrink-0 gap-2'} transition-all`} style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}>
-          <div className="flex items-center gap-2 sm:gap-3 truncate">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             {/* Mobile Hamburger Toggle Button */}
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              className="md:hidden p-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition shrink-0 cursor-pointer shadow-2xs"
+              className="md:hidden min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:bg-[var(--bg-card)] transition shrink-0 cursor-pointer shadow-2xs"
               title={settings.language === 'tr' ? 'Oyun Menüsü' : 'Game Menu'}
               aria-label="Toggle Navigation"
+              aria-expanded={isMobileMenuOpen}
             >
-              <Menu size={16} />
+              <Menu size={18} />
             </button>
 
             <div
@@ -697,11 +704,11 @@ export default function App() {
                 return <ActiveIcon size={15} />;
               })()}
             </div>
-            <div className="truncate">
+            <div className="min-w-0 truncate">
               <h2 className="font-bold text-xs sm:text-sm truncate">
                 {GAME_HEADER_INFO[activeGame]?.[settings.language === 'en' ? 'en' : 'tr']?.title || activeGame}
               </h2>
-              <p className="text-[10px] text-gray-500 truncate hidden sm:block">
+              <p className="text-[10px] text-[var(--text-secondary)] truncate hidden lg:block">
                 {GAME_HEADER_INFO[activeGame]?.[settings.language === 'en' ? 'en' : 'tr']?.desc}
               </p>
             </div>
@@ -709,12 +716,13 @@ export default function App() {
 
           <div className="flex items-center gap-1.5 sm:gap-2 text-xs shrink-0">
             {/* Header Integrated Compact Music Player & Playlist */}
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 shadow-2xs">
+            <div className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 shadow-2xs">
               {/* Previous Track */}
               <button
                 onClick={handlePrevTrack}
-                className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-gray-500 hover:text-[var(--text-primary)] transition focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none cursor-pointer"
                 title={settings.language === 'tr' ? 'Önceki' : 'Previous'}
+                aria-label={settings.language === 'tr' ? 'Önceki parça' : 'Previous track'}
               >
                 <SkipBack size={12} />
               </button>
@@ -722,21 +730,23 @@ export default function App() {
               {/* Play / Pause Button */}
               <button
                 onClick={handleTogglePlayMusic}
-                className={`w-6 h-6 rounded-lg flex items-center justify-center transition font-bold cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none ${
+                className={`w-7 h-7 rounded-lg flex items-center justify-center transition font-bold cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none ${
                   isPlayingMusic
                     ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-xs'
                     : 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:scale-105'
                 }`}
                 title={isPlayingMusic ? (settings.language === 'tr' ? 'Durdur' : 'Pause') : (settings.language === 'tr' ? 'Oynat' : 'Play')}
+                aria-label={isPlayingMusic ? (settings.language === 'tr' ? 'Durdur' : 'Pause') : (settings.language === 'tr' ? 'Oynat' : 'Play')}
               >
-                {isPlayingMusic ? <Pause size={11} /> : <Play size={11} fill="currentColor" />}
+                {isPlayingMusic ? <Pause size={12} /> : <Play size={12} fill="currentColor" />}
               </button>
 
               {/* Next Track */}
               <button
                 onClick={handleNextTrack}
-                className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-gray-500 hover:text-[var(--text-primary)] transition focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none cursor-pointer"
                 title={settings.language === 'tr' ? 'Sonraki' : 'Next'}
+                aria-label={settings.language === 'tr' ? 'Sonraki parça' : 'Next track'}
               >
                 <SkipForward size={12} />
               </button>
@@ -744,7 +754,7 @@ export default function App() {
               {/* Current Track / Radio Label & Visualizer (Click opens playlist) */}
               <div
                 onClick={() => setIsFloatingMusicOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 px-1.5 max-w-[130px] sm:max-w-[180px] cursor-pointer group"
+                className="hidden lg:flex items-center gap-1.5 px-1.5 max-w-[120px] xl:max-w-[170px] cursor-pointer group"
                 title={
                   isCurrentLocal
                     ? `${currentTrack?.title} - ${currentTrack?.artist} (${settings.language === 'tr' ? 'Müziklerim' : 'Open My Music'})`
@@ -766,9 +776,9 @@ export default function App() {
                     <span className="w-0.5 h-2 bg-emerald-500 rounded-full animate-bounce delay-200"></span>
                   </span>
                 ) : isCurrentLocal ? (
-                  <Disc size={12} className="text-amber-400 group-hover:scale-110 shrink-0 transition" />
+                  <Disc size={12} className="text-amber-500 group-hover:scale-110 shrink-0 transition" />
                 ) : (
-                  <Radio size={12} className="text-gray-400 group-hover:text-[var(--accent-color)] shrink-0" />
+                  <Radio size={12} className="text-[var(--text-secondary)] group-hover:text-[var(--accent-color)] shrink-0" />
                 )}
                 <div className="flex flex-col min-w-0">
                   <span className="text-[11px] font-bold truncate group-hover:text-[var(--accent-color)] transition leading-tight">
@@ -779,11 +789,11 @@ export default function App() {
                       : (settings.language === 'tr' ? 'Radyo Seç +' : 'Select Radio +')}
                   </span>
                   {isCurrentLocal && playbackTime.duration > 0 ? (
-                    <span className="text-[9px] font-mono text-zinc-400 truncate leading-none">
+                    <span className="text-[9px] font-mono text-[var(--text-secondary)] truncate leading-none">
                       {Math.floor(playbackTime.current / 60)}:{Math.floor(playbackTime.current % 60).toString().padStart(2, '0')} / {Math.floor(playbackTime.duration / 60)}:{Math.floor(playbackTime.duration % 60).toString().padStart(2, '0')}
                     </span>
                   ) : currentTrack?.frequency ? (
-                    <span className="text-[9px] font-mono text-zinc-400 truncate leading-none">
+                    <span className="text-[9px] font-mono text-[var(--text-secondary)] truncate leading-none">
                       {currentTrack.frequency}
                     </span>
                   ) : null}
@@ -793,8 +803,9 @@ export default function App() {
               {/* Mute/Unmute Quick Toggle */}
               <button
                 onClick={handleToggleSound}
-                className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-gray-400 hover:text-[var(--text-primary)] transition cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none"
+                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none"
                 title={settings.soundEnabled ? (settings.language === 'tr' ? 'Sesi Kapat' : 'Mute') : (settings.language === 'tr' ? 'Sesi Aç' : 'Unmute')}
+                aria-label={settings.soundEnabled ? (settings.language === 'tr' ? 'Sesi Kapat' : 'Mute') : (settings.language === 'tr' ? 'Sesi Aç' : 'Unmute')}
               >
                 {settings.soundEnabled && settings.volume > 0 ? (
                   <Volume2 size={12} />
@@ -806,10 +817,10 @@ export default function App() {
               {/* Integrated Playlist Button (Shows active mode: Radio vs Local) */}
               <button
                 onClick={() => setIsFloatingMusicOpen((prev) => !prev)}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold transition ml-0.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none ${
+                className={`flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-bold transition ml-0.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none ${
                   isFloatingMusicOpen
                     ? 'border-[var(--accent-color)] bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-2xs'
-                    : 'border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--accent-light)] hover:text-[var(--accent-color)] text-gray-700 dark:text-gray-300'
+                    : 'border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--accent-light)] hover:text-[var(--accent-color)] text-[var(--text-primary)]'
                 }`}
                 title={
                   isCurrentLocal
@@ -819,12 +830,12 @@ export default function App() {
               >
                 {isCurrentLocal ? (
                   <>
-                    <FolderOpen size={11} className="text-amber-400" />
+                    <FolderOpen size={11} className="text-amber-500" />
                     <span>{localTracks.length}</span>
                   </>
                 ) : (
                   <>
-                    <Radio size={11} className="text-red-400" />
+                    <Radio size={11} className="text-red-500" />
                     <span>{radioTracks.length}</span>
                   </>
                 )}
@@ -836,9 +847,10 @@ export default function App() {
               onClick={() => setIsMultiplayerOpen(true)}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)] hover:bg-[var(--accent-light)] text-[var(--text-primary)] font-bold transition text-xs shadow-2xs group cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none"
               title={settings.language === 'tr' ? '1v1 Çevrimiçi Düello (Arkadaşınla Oyna)' : '1v1 Online Duel (Play with friend)'}
+              aria-label={settings.language === 'tr' ? '1v1 Düello' : '1v1 Duel'}
             >
-              <Users size={13} className="text-[var(--text-primary)] group-hover:scale-110 transition" />
-              <span className="hidden md:inline">{settings.language === 'tr' ? '1v1 Düello' : '1v1 Duel'}</span>
+              <Users size={14} className="text-[var(--text-primary)] group-hover:scale-110 transition" />
+              <span className="hidden xl:inline">{settings.language === 'tr' ? '1v1 Düello' : '1v1 Duel'}</span>
               {multiplayerSession?.connected && (
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               )}
@@ -872,36 +884,40 @@ export default function App() {
             <div className="flex items-center bg-[var(--bg-secondary)] p-0.5 rounded-xl border border-[var(--border-color)]">
               <button
                 onClick={() => setIsLeaderboardOpen(true)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer hover:bg-[var(--bg-card)] text-[var(--text-primary)] hover:opacity-90 shadow-2xs"
+                className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer hover:bg-[var(--bg-card)] text-[var(--text-primary)] hover:opacity-90 shadow-2xs"
                 title={settings.language === 'tr' ? 'Liderlik Sıralaması & Skor Tablosu' : 'Leaderboard & Rankings'}
+                aria-label={settings.language === 'tr' ? 'Liderlik Sıralaması' : 'Leaderboard'}
               >
                 <Trophy className="w-3.5 h-3.5 text-[var(--text-primary)]" />
-                <span className="hidden sm:inline">{settings.language === 'tr' ? 'Liderlik Sıralaması' : 'Leaderboard'}</span>
+                <span className="hidden xl:inline">{settings.language === 'tr' ? 'Liderlik Sıralaması' : 'Leaderboard'}</span>
               </button>
 
               <div className="h-4 w-px bg-[var(--border-color)] mx-0.5"></div>
 
               <button
                 onClick={toggleZenMode}
-                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                aria-expanded={isZenMode}
+                className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   isZenMode
                     ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-xs'
                     : 'hover:bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
                 title={isZenMode ? (settings.language === 'tr' ? 'Normal Görünüm (ESC)' : 'Standard View (ESC)') : (settings.language === 'tr' ? 'Odaklan / Tiyatro Modu (Yan Menüyü Gizle)' : 'Focus / Theater Mode')}
+                aria-label={isZenMode ? (settings.language === 'tr' ? 'Odak Modunu Kapat' : 'Exit Focus Mode') : (settings.language === 'tr' ? 'Odak Modu' : 'Focus Mode')}
               >
                 {isZenMode ? <Minimize2 className="w-3.5 h-3.5" /> : <Scan className="w-3.5 h-3.5" />}
-                <span className="hidden lg:inline">{isZenMode ? (settings.language === 'tr' ? 'Odak Açık' : 'Focused') : (settings.language === 'tr' ? 'Odaklan' : 'Focus')}</span>
+                <span className="hidden xl:inline">{isZenMode ? (settings.language === 'tr' ? 'Odak Açık' : 'Focused') : (settings.language === 'tr' ? 'Odaklan' : 'Focus')}</span>
               </button>
 
               <button
                 onClick={toggleNativeFullscreen}
-                className={`p-1 rounded-lg text-xs transition cursor-pointer ${
+                className={`hidden sm:inline-flex p-1.5 rounded-lg text-xs transition cursor-pointer ${
                   isFullscreen
                     ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] shadow-xs'
                     : 'hover:bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
                 title={isFullscreen ? (settings.language === 'tr' ? 'Pencereye Dön (F11)' : 'Exit Fullscreen (F11)') : (settings.language === 'tr' ? 'Donanımsal Tam Ekran (F11)' : 'Fullscreen (F11)')}
+                aria-label={isFullscreen ? (settings.language === 'tr' ? 'Tam Ekrandan Çık' : 'Exit Fullscreen') : (settings.language === 'tr' ? 'Tam Ekran' : 'Fullscreen')}
               >
                 <Maximize2 className="w-3.5 h-3.5" />
               </button>
@@ -912,13 +928,14 @@ export default function App() {
               onClick={() => setIsAuthModalOpen(true)}
               className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1.5 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] hover:bg-[var(--bg-secondary)] transition text-xs shadow-2xs group cursor-pointer shrink-0"
               title={currentUser.provider === 'google' ? 'Google Oyuncu Profili' : 'Google ile Giriş Yap'}
+              aria-label={currentUser.provider === 'google' ? currentUser.name : (settings.language === 'tr' ? 'Giriş Yap' : 'Sign In')}
             >
               <img
                 src={currentUser.avatar}
                 alt={currentUser.name}
                 className="w-5 h-5 rounded-full object-cover border border-blue-500/40 shrink-0"
               />
-              <span className="font-bold max-w-[80px] sm:max-w-[100px] truncate">
+              <span className="hidden sm:inline font-bold max-w-[100px] truncate">
                 {currentUser.provider === 'google' ? currentUser.name : (settings.language === 'tr' ? 'Giriş Yap' : 'Sign In')}
               </span>
               {currentUser.provider === 'google' && (
@@ -929,7 +946,7 @@ export default function App() {
         </header>
 
         {/* Game Container (Responsive, Uniform, Clean Scroll, 100% Yellow-Box Bounds) */}
-        <div className={`flex-1 overflow-y-auto lg:overflow-hidden ${isZenMode ? 'p-0 sm:p-1' : 'px-2 sm:px-4 py-1'} flex flex-col items-center justify-start w-full min-h-0`}>
+        <div id="main-content" className={`flex-1 overflow-y-auto lg:overflow-hidden ${isZenMode ? 'p-0 sm:p-1' : 'px-2 sm:px-4 py-1'} flex flex-col items-center justify-start w-full min-h-0`}>
           <div className="w-full h-full flex flex-col items-center justify-start transition-all duration-300 min-h-0">
             <React.Suspense fallback={<GameLoadingSkeleton language={settings.language} />}>
             {activeGame === 'kelime-bulmaca' && (

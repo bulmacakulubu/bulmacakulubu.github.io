@@ -454,7 +454,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             BK
           </div>
           <div>
-            <h1 className="font-bold text-xs" style={{ color: 'var(--text-primary)' }}>
+            <h1 className="font-bold text-base leading-tight" style={{ color: 'var(--text-primary)' }}>
               {language === 'tr' ? 'Bulmaca Kulübü' : 'Puzzle Club'}
             </h1>
             <p className="text-[10px]" style={{ color: 'var(--accent-color)' }}>

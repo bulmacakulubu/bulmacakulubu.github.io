@@ -390,7 +390,7 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
               className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg transition font-extrabold text-[11px] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none ${
                 wordLength === len
                   ? 'bg-[var(--accent-color)] !text-[var(--accent-contrast)] shadow-xs font-black'
-                  : 'text-[var(--text-primary)] opacity-60 hover:opacity-100'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               {isTr ? `${len} Harf` : `${len} Letters`}
@@ -408,11 +408,11 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <button
             onClick={handleRequestHint}
             disabled={gameStatus !== 'playing'}
-            className="px-2.5 py-1 bg-[var(--bg-card)] hover:bg-[var(--accent-light)] text-[var(--text-primary)] border border-[var(--border-color)] rounded-xl text-[11px] font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none"
+            className="px-2.5 py-1.5 bg-[var(--bg-card)] hover:bg-[var(--accent-light)] text-[var(--text-primary)] border border-[var(--border-color)] rounded-xl text-[11px] font-bold transition flex items-center gap-1 shadow-2xs cursor-pointer disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none"
             title={isPremium ? 'VIP İpucu' : 'Ödüllü Reklam ile İpucu'}
           >
             <Lightbulb size={13} />
@@ -421,7 +421,7 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
 
           <button
             onClick={() => startNewRound()}
-            className="px-2.5 py-1 bg-[var(--bg-card)] hover:bg-[var(--accent-light)] rounded-xl text-[11px] font-bold transition flex items-center gap-1 border border-[var(--border-color)] text-[var(--text-primary)] shadow-2xs cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none"
+            className="px-2.5 py-1.5 bg-[var(--bg-card)] hover:bg-[var(--accent-light)] rounded-xl text-[11px] font-bold transition flex items-center gap-1 border border-[var(--border-color)] text-[var(--text-primary)] shadow-2xs cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none"
           >
             <RotateCcw size={12} />
             <span>{isTr ? 'Yeni Oyun' : 'New'}</span>

@@ -56,7 +56,7 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
     >
       <div className="w-full max-w-3xl flex flex-col items-center justify-center mx-auto">
         {/* Google AdSense Compliant Label: Only "Reklamlar" or "Sponsorlu Bağlantılar" allowed */}
-        <div className="w-full flex items-center justify-center text-[9px] tracking-wider uppercase text-[var(--text-secondary)] opacity-70 mb-0.5 max-w-xl">
+        <div className="w-full flex items-center justify-center text-[9px] tracking-wider uppercase text-[var(--text-secondary)] mb-0.5 max-w-xl">
           <span>{isTr ? '— Reklamlar —' : '— Advertisements —'}</span>
         </div>
 
@@ -81,7 +81,7 @@ export const AdSenseBanner: React.FC<AdSenseBannerProps> = ({
           {/* Clean Placeholder while Google AdSense is loading */}
           {!adLoaded && (
             <div className="absolute inset-0 w-full h-full rounded-lg bg-[var(--bg-secondary)]/30 border border-dashed border-[var(--border-color)]/50 flex items-center justify-center px-3 text-[10px] text-[var(--text-secondary)] pointer-events-none">
-              <div className="flex items-center justify-center gap-2 font-medium truncate opacity-60">
+              <div className="flex items-center justify-center gap-2 font-medium truncate">
                 <Sparkles size={11} className="shrink-0" />
                 <span className="truncate">
                   {isTr ? 'Sponsorlu Reklam Alanı' : 'Sponsored Ad Space'}
