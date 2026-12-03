@@ -1,8 +1,7 @@
 // Bulmaca Kulübü PWA Service Worker
-const CACHE_NAME = 'bk-pwa-v3';
+const CACHE_NAME = 'bk-pwa-v4';
 const STATIC_ASSETS = [
   '/',
-  '/index.html',
   '/icon.svg',
   '/manifest.webmanifest'
 ];

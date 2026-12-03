@@ -114,4 +114,7 @@ for (const g of GAMES) {
   fs.writeFileSync(path.join(gameDir, 'index.html'), html, 'utf8');
 }
 
-console.log(`Generated ${GAMES.length} dedicated game route pages in dist/<game-id>/index.html`);
+// Also write dist/404.html as SPA fallback for GitHub Pages
+fs.writeFileSync(path.join(distDir, '404.html'), baseHtml, 'utf8');
+
+console.log(`Generated ${GAMES.length} dedicated game route pages in dist/<game-id>/index.html + 404.html fallback`);

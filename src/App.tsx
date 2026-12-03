@@ -24,21 +24,41 @@ import { GameEditorialSection } from './components/GameEditorialSection';
 import { getAchievements } from './utils/achievements';
 import { showToast } from './utils/toastService';
 
-// Code-split all games via React.lazy for instant sub-second initial paint and minimal bundle size
-const KelimeBulmaca = React.lazy(() => import('./games/KelimeBulmaca').then((m) => ({ default: m.KelimeBulmaca })));
-const KareBulmaca = React.lazy(() => import('./games/KareBulmaca').then((m) => ({ default: m.KareBulmaca })));
-const Anagram = React.lazy(() => import('./games/Anagram').then((m) => ({ default: m.Anagram })));
-const KelimeTuretme = React.lazy(() => import('./games/KelimeTuretme').then((m) => ({ default: m.KelimeTuretme })));
-const SozcukAvi = React.lazy(() => import('./games/SozcukAvi').then((m) => ({ default: m.SozcukAvi })));
-const AdamAsmaca = React.lazy(() => import('./games/AdamAsmaca').then((m) => ({ default: m.AdamAsmaca })));
-const Satranc = React.lazy(() => import('./games/Satranc').then((m) => ({ default: m.Satranc })));
-const Sudoku = React.lazy(() => import('./games/Sudoku').then((m) => ({ default: m.Sudoku })));
-const KelimeZinciri = React.lazy(() => import('./games/KelimeZinciri').then((m) => ({ default: m.KelimeZinciri })));
-const HafizaKartlari = React.lazy(() => import('./games/HafizaKartlari').then((m) => ({ default: m.HafizaKartlari })));
-const NoktaAvi = React.lazy(() => import('./games/NoktaAvi').then((m) => ({ default: m.NoktaAvi })));
-const Baglantilar = React.lazy(() => import('./games/Baglantilar').then((m) => ({ default: m.Baglantilar })));
-const Nonogram = React.lazy(() => import('./games/Nonogram').then((m) => ({ default: m.Nonogram })));
-const DailyPuzzleView = React.lazy(() => import('./components/DailyPuzzleView').then((m) => ({ default: m.DailyPuzzleView })));
+// Auto-recover from stale chunk hashes after a new deployment
+function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>
+): React.LazyExoticComponent<T> {
+  return React.lazy(() =>
+    factory().catch((err) => {
+      if (typeof window !== 'undefined') {
+        const reloaded = sessionStorage.getItem('bk_chunk_reload');
+        if (!reloaded) {
+          sessionStorage.setItem('bk_chunk_reload', '1');
+          window.location.reload();
+        } else {
+          sessionStorage.removeItem('bk_chunk_reload');
+        }
+      }
+      throw err;
+    })
+  );
+}
+
+// Code-split all games via lazyWithRetry for instant sub-second initial paint and deploy-safe loading
+const KelimeBulmaca = lazyWithRetry(() => import('./games/KelimeBulmaca').then((m) => ({ default: m.KelimeBulmaca })));
+const KareBulmaca = lazyWithRetry(() => import('./games/KareBulmaca').then((m) => ({ default: m.KareBulmaca })));
+const Anagram = lazyWithRetry(() => import('./games/Anagram').then((m) => ({ default: m.Anagram })));
+const KelimeTuretme = lazyWithRetry(() => import('./games/KelimeTuretme').then((m) => ({ default: m.KelimeTuretme })));
+const SozcukAvi = lazyWithRetry(() => import('./games/SozcukAvi').then((m) => ({ default: m.SozcukAvi })));
+const AdamAsmaca = lazyWithRetry(() => import('./games/AdamAsmaca').then((m) => ({ default: m.AdamAsmaca })));
+const Satranc = lazyWithRetry(() => import('./games/Satranc').then((m) => ({ default: m.Satranc })));
+const Sudoku = lazyWithRetry(() => import('./games/Sudoku').then((m) => ({ default: m.Sudoku })));
+const KelimeZinciri = lazyWithRetry(() => import('./games/KelimeZinciri').then((m) => ({ default: m.KelimeZinciri })));
+const HafizaKartlari = lazyWithRetry(() => import('./games/HafizaKartlari').then((m) => ({ default: m.HafizaKartlari })));
+const NoktaAvi = lazyWithRetry(() => import('./games/NoktaAvi').then((m) => ({ default: m.NoktaAvi })));
+const Baglantilar = lazyWithRetry(() => import('./games/Baglantilar').then((m) => ({ default: m.Baglantilar })));
+const Nonogram = lazyWithRetry(() => import('./games/Nonogram').then((m) => ({ default: m.Nonogram })));
+const DailyPuzzleView = lazyWithRetry(() => import('./components/DailyPuzzleView').then((m) => ({ default: m.DailyPuzzleView })));
 
 const GAME_HEADER_INFO: Record<GameId, { tr: { title: string; desc: string }; en: { title: string; desc: string } }> = {
   'kelime-bulmaca': {
