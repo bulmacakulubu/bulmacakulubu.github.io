@@ -838,7 +838,7 @@ export const Satranc: React.FC<SatrancProps> = ({
                       {/* Chess Piece Symbol - Fully solid & outlined for 100% contrast */}
                       {piece && (
                         <span
-                          className="text-xl sm:text-2xl md:text-3xl lg:text-3.5xl xl:text-4xl leading-none inline-block transform scale-110 z-5 select-none"
+                          className="text-xl sm:text-2xl md:text-3xl lg:text-3.5xl xl:text-4xl leading-none inline-block transform scale-110 hover:scale-120 active:scale-100 transition-transform duration-150 z-5 select-none"
                           style={{
                             color: isWhitePiece ? '#ffffff' : '#111317',
                             WebkitTextStroke: isWhitePiece ? '1.5px #0f172a' : '1px #94a3b8',

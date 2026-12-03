@@ -463,10 +463,24 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
                     style = 'bg-[var(--accent-light)] border-2 border-[var(--accent-color)] text-[var(--accent-color)] font-normal border-dashed';
                   }
 
+                  const isWinningRow = gameStatus === 'won' && isCompleted && rowIndex === guesses.length - 1;
+                  const animClass = isWinningRow
+                    ? 'animate-tile-wave'
+                    : isCompleted
+                    ? 'animate-tile-flip'
+                    : letter
+                    ? 'animate-tile-pop'
+                    : '';
+
                   return (
                     <div
                       key={colIndex}
-                      className={`${cellSize} rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-150 select-none ${style}`}
+                      style={
+                        isCompleted
+                          ? { animationDelay: `${colIndex * (isWinningRow ? 70 : 95)}ms` }
+                          : undefined
+                      }
+                      className={`${cellSize} rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-150 select-none ${style} ${animClass}`}
                     >
                       {letter || (isHintLetter ? solution[colIndex] : '')}
                     </div>

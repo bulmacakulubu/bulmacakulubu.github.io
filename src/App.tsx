@@ -21,6 +21,8 @@ import { LeaderboardModal } from './components/LeaderboardModal';
 import { ShareModal } from './components/ShareModal';
 import { GlobalToast } from './components/GlobalToast';
 import { GameEditorialSection } from './components/GameEditorialSection';
+import { getAchievements } from './utils/achievements';
+import { showToast } from './utils/toastService';
 
 // Code-split all games via React.lazy for instant sub-second initial paint and minimal bundle size
 const KelimeBulmaca = React.lazy(() => import('./games/KelimeBulmaca').then((m) => ({ default: m.KelimeBulmaca })));
@@ -359,8 +361,31 @@ export default function App() {
   };
 
   const handleGameEnd = (gameId: GameId, won: boolean, scoreOrTime?: number) => {
+    const prevUnlocked = new Set(
+      getAchievements(stats)
+        .filter((a) => a.unlocked)
+        .map((a) => a.id)
+    );
     const updated = updateGameStats(gameId, won, scoreOrTime);
     setStats(updated);
+
+    const newlyUnlocked = getAchievements(updated).filter(
+      (a) => a.unlocked && !prevUnlocked.has(a.id)
+    );
+    if (newlyUnlocked.length > 0) {
+      const first = newlyUnlocked[0];
+      showToast({
+        message:
+          settings.language === 'tr'
+            ? `🏆 Yeni Rozet Açıldı: ${first.icon} ${first.title}!`
+            : `🏆 Achievement Unlocked: ${first.icon} ${first.title}!`,
+        type: 'success',
+        duration: 4500,
+      });
+      try {
+        confetti({ particleCount: 75, spread: 65, origin: { y: 0.7 } });
+      } catch (e) {}
+    }
   };
 
   const toggleLanguage = () => {
@@ -729,7 +754,13 @@ export default function App() {
 
           <div className="flex items-center gap-1.5 sm:gap-2 text-xs shrink-0">
             {/* Header Integrated Compact Music Player & Playlist */}
-            <div className="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-1 rounded-xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 shadow-2xs">
+            <div
+              className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-1 rounded-xl border transition-all duration-300 shadow-2xs ${
+                isPlayingMusic
+                  ? 'border-[var(--accent-color)]/60 bg-[var(--accent-light)]/70 shadow-sm'
+                  : 'border-[var(--border-color)] bg-[var(--bg-secondary)]/50'
+              }`}
+            >
               {/* Previous Track */}
               <button
                 onClick={handlePrevTrack}
@@ -777,16 +808,16 @@ export default function App() {
                 {radioStatus === 'loading' ? (
                   <span className="w-2.5 h-2.5 rounded-full border-2 border-amber-400 border-t-transparent animate-spin shrink-0"></span>
                 ) : isPlayingMusic ? (
-                  <span className="flex items-center gap-0.5 shrink-0">
+                  <span className="flex items-end gap-0.5 h-3.5 shrink-0">
                     <span
-                      className={`w-1.5 h-1.5 rounded-full mr-0.5 ${
-                        isCurrentLocal ? 'bg-amber-400' : 'bg-red-500 animate-pulse'
+                      className={`w-1.5 h-1.5 rounded-full mr-0.5 self-center ${
+                        isCurrentLocal ? 'bg-amber-500' : 'bg-red-500 animate-pulse'
                       }`}
                       title={isCurrentLocal ? 'MP3' : 'CANLI'}
                     ></span>
-                    <span className="w-0.5 h-2.5 bg-emerald-500 rounded-full animate-bounce"></span>
-                    <span className="w-0.5 h-3.5 bg-emerald-500 rounded-full animate-bounce delay-100"></span>
-                    <span className="w-0.5 h-2 bg-emerald-500 rounded-full animate-bounce delay-200"></span>
+                    <span className="w-0.5 h-3 bg-emerald-500 rounded-full animate-eq-1"></span>
+                    <span className="w-0.5 h-3.5 bg-emerald-500 rounded-full animate-eq-2"></span>
+                    <span className="w-0.5 h-2.5 bg-emerald-500 rounded-full animate-eq-3"></span>
                   </span>
                 ) : isCurrentLocal ? (
                   <Disc size={12} className="text-amber-500 group-hover:scale-110 shrink-0 transition" />
