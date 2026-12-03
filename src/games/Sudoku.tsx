@@ -319,7 +319,7 @@ export const Sudoku: React.FC<SudokuProps> = ({
                 <button
                   key={`${r}-${c}`}
                   onClick={() => setSelectedCell([r, c])}
-                  className={`w-7 h-7 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-11 lg:h-11 max-h-[calc((100vh-230px)/9)] max-w-[calc((100vh-230px)/9)] aspect-square flex items-center justify-center font-bold text-xs sm:text-base relative transition-all cursor-pointer ${borderR} ${borderB} ${
+                  className={`w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 lg:w-13 lg:h-13 xl:w-14 xl:h-14 max-h-[calc((100vh-215px)/9)] max-w-[calc((100vh-215px)/9)] aspect-square flex items-center justify-center font-bold text-sm sm:text-base md:text-lg relative transition-all cursor-pointer ${borderR} ${borderB} ${
                     isSelected
                       ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] z-10 scale-105 shadow-sm'
                       : isSameNumber
@@ -348,9 +348,9 @@ export const Sudoku: React.FC<SudokuProps> = ({
       </div>
 
       {/* Number Pad & Note Toggle (NYT Style) */}
-      <div className="w-full max-w-md flex flex-col items-center gap-1.5 pt-1">
+      <div className="w-full max-w-lg sm:max-w-xl flex flex-col items-center gap-1.5 pt-1">
         {/* Digits 1-9 */}
-        <div className="grid grid-cols-9 gap-1 sm:gap-1.5 w-full">
+        <div className="grid grid-cols-9 gap-1.5 w-full">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
             const placedCount = digitCounts[num] || 0;
             const isCompleted = placedCount >= 9;
@@ -360,7 +360,7 @@ export const Sudoku: React.FC<SudokuProps> = ({
                 key={num}
                 onClick={() => handleNumberInput(num)}
                 disabled={!isPlaying || isCompleted}
-                className={`h-10 sm:h-11 rounded-xl border flex flex-col items-center justify-center transition active:scale-95 shadow-2xs cursor-pointer ${
+                className={`h-11 sm:h-12 rounded-xl border flex flex-col items-center justify-center transition active:scale-95 shadow-2xs cursor-pointer ${
                   isCompleted
                     ? 'border-gray-200 dark:border-gray-800 bg-gray-100 dark:bg-gray-900 text-gray-300 dark:text-gray-700 opacity-40'
                     : 'bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-primary)] hover:border-blue-500'

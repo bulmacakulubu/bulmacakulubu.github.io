@@ -554,7 +554,7 @@ export const Baglantilar: React.FC<BaglantilarProps> = ({
   };
 
   return (
-    <div className="w-full flex flex-col items-center justify-start select-none pt-1 sm:pt-2 pb-2 relative max-w-2xl sm:max-w-3xl space-y-2.5 sm:space-y-3.5">
+    <div className="w-full flex flex-col items-center justify-start select-none pt-1 sm:pt-2 pb-2 relative max-w-3xl space-y-2.5 sm:space-y-3.5">
       {/* UNIFORM CONTROL BAR */}
       <div className="w-full flex items-center justify-between pb-2 border-b border-[var(--border-color)]">
         {/* LEFT: Mistakes Remaining */}

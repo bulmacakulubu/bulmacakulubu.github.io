@@ -158,9 +158,9 @@ export const HafizaKartlari: React.FC<HafizaKartlariProps> = ({
   };
 
   return (
-    <div className="w-full h-full max-h-[calc(100vh-125px)] flex flex-col items-center justify-between select-none py-1 max-w-xl sm:max-w-2xl">
+    <div className="w-full flex flex-col items-center justify-start select-none py-1 max-w-3xl space-y-2.5">
       {/* UNIFORM CONTROL BAR */}
-      <div className="w-full max-w-xl flex items-center justify-between pb-1.5 border-b border-[var(--border-color)] text-xs font-semibold">
+      <div className="w-full flex items-center justify-between pb-1.5 border-b border-[var(--border-color)] text-xs font-semibold">
         {/* LEFT: Grid Mode */}
         <div className="px-2.5 py-1 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] shadow-2xs">
           {isTr ? 'KARTLAR' : 'CARDS'}{' '}

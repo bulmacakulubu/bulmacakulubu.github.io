@@ -208,9 +208,9 @@ export const AdamAsmaca: React.FC<AdamAsmacaProps> = ({ onGameEnd, soundEnabled,
       ];
 
   return (
-    <div className="w-full h-full max-h-[calc(100vh-125px)] flex flex-col items-center justify-between select-none py-1 max-w-2xl sm:max-w-3xl">
+    <div className="w-full flex flex-col items-center justify-start select-none py-1 max-w-3xl space-y-2">
       {/* UNIFORM CONTROL BAR */}
-      <div className="w-full max-w-xl flex items-center justify-between pb-2 border-b border-[var(--border-color)]">
+      <div className="w-full flex items-center justify-between pb-2 border-b border-[var(--border-color)]">
         {/* LEFT: Category and Interactive Hint Button / Chip */}
         <div className="flex items-center gap-2">
           <div className="px-3 py-1.5 bg-[var(--bg-card)] rounded-xl border border-[var(--border-color)] shadow-2xs text-xs font-semibold">

@@ -495,7 +495,7 @@ export const Satranc: React.FC<SatrancProps> = ({
   );
 
   return (
-    <div className="w-full h-full max-h-[calc(100vh-125px)] flex flex-col items-center justify-between select-none py-1 max-w-5xl">
+    <div className="w-full flex flex-col items-center justify-start select-none py-1 max-w-4xl space-y-2">
       {/* UNIFORM CONTROL BAR */}
       <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-1.5 pb-1 border-b border-[var(--border-color)] shrink-0">
         {/* LEFT: Game Mode Selector */}
@@ -804,7 +804,7 @@ export const Satranc: React.FC<SatrancProps> = ({
                     <div
                       key={`${r}-${c}`}
                       onClick={() => handleCellClick(r, c)}
-                      className={`w-7 h-7 sm:w-9 sm:h-9 md:w-11 md:h-11 lg:w-12 lg:h-12 xl:w-14 xl:h-14 2xl:w-15 2xl:h-15 max-h-[calc((100vh-210px)/8)] max-w-[calc((100vh-210px)/8)] aspect-square flex items-center justify-center cursor-pointer transition-all duration-200 relative select-none ${
+                      className={`w-10 h-10 sm:w-12 sm:h-12 md:w-13 md:h-13 lg:w-15 lg:h-15 xl:w-16 xl:h-16 2xl:w-18 2xl:h-18 max-h-[calc((100vh-175px)/8)] max-w-[calc((100vh-175px)/8)] aspect-square flex items-center justify-center cursor-pointer transition-all duration-200 relative select-none ${
                         isKingInCheck
                           ? 'ring-4 ring-rose-500 bg-rose-500/40 z-20 animate-pulse'
                           : isSelected

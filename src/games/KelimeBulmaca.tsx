@@ -10,6 +10,8 @@ import {
   Users,
   MessageSquare,
   Trophy,
+  BarChart3,
+  X,
 } from 'lucide-react';
 import { WORDLE_WORDS_TR, WORDLE_WORDS_EN } from '../data/wordBank';
 import { pickUnseenWord, getPoolProgress } from '../utils/wordMemory';
@@ -61,6 +63,7 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
   const [meaning, setMeaning] = useState<string | null>(null);
   const [revealedIndices, setRevealedIndices] = useState<number[]>([]);
   const [selectedSolvedWord, setSelectedSolvedWord] = useState<{ word: string; meaning?: string } | null>(null);
+  const [showDistPanel, setShowDistPanel] = useState(false);
 
   // Guess distribution state
   const [guessDistribution, setGuessDistribution] = useState<Record<number, number>>(() => {
@@ -375,7 +378,7 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
       )}
 
       {/* UNIFORM CONTROL BAR */}
-      <div className="w-full max-w-md sm:max-w-lg md:max-w-xl flex items-center justify-between pb-1 border-b border-[var(--border-color)] shrink-0">
+      <div className="w-full max-w-xl sm:max-w-2xl md:max-w-3xl flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--border-color)] shrink-0">
         {/* Length selector */}
         <div className="flex bg-[var(--bg-card)] p-0.5 rounded-xl text-xs font-semibold border border-[var(--border-color)]">
           {[5, 7, 9].map((len) => (
@@ -408,7 +411,20 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            onClick={() => setShowDistPanel((prev) => !prev)}
+            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition flex items-center gap-1 border shadow-2xs cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none ${
+              showDistPanel
+                ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)] border-[var(--accent-color)]'
+                : 'bg-[var(--bg-card)] hover:bg-[var(--accent-light)] text-[var(--text-primary)] border-[var(--border-color)]'
+            }`}
+            title={isTr ? '1-6 Deneme Dağılımı' : 'Guess Distribution'}
+          >
+            <BarChart3 size={13} />
+            <span className="hidden sm:inline">{isTr ? 'Dağılım' : 'Stats'}</span>
+          </button>
+
           <button
             onClick={handleRequestHint}
             disabled={gameStatus !== 'playing'}
@@ -429,9 +445,62 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
         </div>
       </div>
 
+      {/* 1–6 DENEME DAĞILIM GRAFİĞİ PANELİ (İsteğe Bağlı Açılır) */}
+      {showDistPanel && (() => {
+        const distValues = [1, 2, 3, 4, 5, 6].map((n) => guessDistribution[n] || 0);
+        const maxDist = Math.max(1, ...distValues);
+        const totalWins = distValues.reduce((a, b) => a + b, 0);
+        return (
+          <div className="w-full max-w-xl sm:max-w-2xl md:max-w-3xl p-3.5 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] shadow-md animate-fadeIn shrink-0">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[var(--text-primary)]">
+                <BarChart3 size={14} className="text-[var(--accent-color)]" />
+                <span>{isTr ? '1–6 Deneme Dağılımı' : '1–6 Guess Distribution'}</span>
+                <span className="text-[10px] font-semibold text-[var(--text-secondary)]">
+                  ({totalWins} {isTr ? 'Galibiyet' : 'Wins'})
+                </span>
+              </div>
+              <button
+                onClick={() => setShowDistPanel(false)}
+                className="p-1 rounded-lg hover:bg-[var(--bg-secondary)] text-[var(--text-secondary)] cursor-pointer"
+                aria-label={isTr ? 'Kapat' : 'Close'}
+              >
+                <X size={14} />
+              </button>
+            </div>
+            <div className="space-y-1.5">
+              {[1, 2, 3, 4, 5, 6].map((attempt) => {
+                const count = guessDistribution[attempt] || 0;
+                const pct = Math.max(8, Math.round((count / maxDist) * 100));
+                const isCurrentWinAttempt = gameStatus === 'won' && guesses.length === attempt;
+                return (
+                  <div key={attempt} className="flex items-center gap-2 text-xs font-mono">
+                    <span className="w-3 font-bold text-[var(--text-secondary)]">{attempt}</span>
+                    <div className="flex-1 bg-[var(--bg-secondary)] rounded-md overflow-hidden h-5 flex items-center">
+                      <div
+                        className={`h-full rounded-md flex items-center justify-end px-2 text-[11px] font-bold transition-all duration-500 ${
+                          isCurrentWinAttempt
+                            ? 'bg-emerald-600 text-white'
+                            : count > 0
+                            ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
+                            : 'bg-[var(--border-color)] text-[var(--text-secondary)]'
+                        }`}
+                        style={{ width: `${count === 0 ? 8 : pct}%` }}
+                      >
+                        {count}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* NORDIC MONOCHROME OYUN ALANI */}
-      <div className="w-full max-w-md sm:max-w-lg md:max-w-xl px-3 sm:px-6 py-1.5 sm:py-2.5 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 shadow-xl backdrop-blur-md flex flex-col items-center justify-center shrink-0">
-        <div className="flex flex-col items-center justify-center gap-1 sm:gap-1.5 w-full">
+      <div className="w-full max-w-xl sm:max-w-2xl md:max-w-3xl px-3 sm:px-6 py-2 sm:py-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)]/50 shadow-xl backdrop-blur-md flex flex-col items-center justify-center shrink-0">
+        <div className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 w-full">
           {Array.from({ length: 6 }).map((_, rowIndex) => {
             const guess = guesses[rowIndex] || (rowIndex === guesses.length ? currentGuess : '');
             const isCompleted = rowIndex < guesses.length;
@@ -439,10 +508,10 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
 
             const cellSize =
               wordLength === 9
-                ? 'w-9 sm:w-11 md:w-12 h-7 sm:h-8 md:h-8.5 max-h-[calc((100vh-270px)/6)] text-xs sm:text-sm font-black'
+                ? 'w-9 sm:w-12 md:w-14 h-9 sm:h-11 md:h-12 text-xs sm:text-sm font-black'
                 : wordLength === 7
-                ? 'w-11 sm:w-13 md:w-15 h-7.5 sm:h-8.5 md:h-9 max-h-[calc((100vh-260px)/6)] text-sm sm:text-base font-black'
-                : 'w-13 sm:w-16 md:w-18 h-8 sm:h-9 md:h-9.5 max-h-[calc((100vh-250px)/6)] text-base sm:text-xl font-black';
+                ? 'w-11 sm:w-14 md:w-16 h-10 sm:h-11.5 md:h-12.5 text-sm sm:text-base font-black'
+                : 'w-12 sm:w-15 md:w-16 h-11 sm:h-12.5 md:h-13.5 text-lg sm:text-xl font-black';
 
             return (
               <div
@@ -492,10 +561,10 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
         </div>
       </div>
 
-      {/* Game End Banner with Dictionary Definition & Viral Share */}
+      {/* Game End Banner with Dictionary Definition, 1-6 Guess Distribution & Viral Share */}
       {gameStatus !== 'playing' && (
-        <div className="text-center py-1.5 px-3 rounded-2xl border border-amber-500/40 bg-[var(--bg-card)] shadow-2xl animate-fadeIn max-w-md w-full my-0.5 shrink-0">
-          <div className={`text-xs font-bold mb-0.5 ${gameStatus === 'won' ? 'text-emerald-500' : 'text-rose-500'}`}>
+        <div className="text-center py-2.5 px-4 rounded-2xl border border-amber-500/40 bg-[var(--bg-card)] shadow-2xl animate-fadeIn max-w-xl sm:max-w-2xl w-full my-1 shrink-0 space-y-2">
+          <div className={`text-xs font-bold ${gameStatus === 'won' ? 'text-emerald-600' : 'text-rose-600'}`}>
             {gameStatus === 'won'
               ? (isTr ? 'Muhteşem! Kelimeyi Başarıyla Buldunuz! 🎉' : 'Awesome! You guessed the word correctly! 🎉')
               : (isTr ? `Oyun Bitti! Doğru Kelime: ${solution}` : `Game Over! The word was: ${solution}`)}
@@ -503,28 +572,67 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
 
           {/* Dictionary meaning */}
           {meaning && (
-            <div className="my-1 p-1.5 rounded-xl bg-zinc-900/80 border border-zinc-700/60 text-left text-[11px] text-gray-200 flex items-start gap-1.5">
-              <BookOpen size={13} className="text-amber-400 shrink-0 mt-0.5" />
+            <div className="p-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-left text-[11px] text-[var(--text-primary)] flex items-start gap-1.5">
+              <BookOpen size={13} className="text-[var(--accent-color)] shrink-0 mt-0.5" />
               <div>
-                <span className="font-extrabold text-amber-400 mr-1">{solution}:</span>
+                <span className="font-extrabold text-[var(--accent-color)] mr-1">{solution}:</span>
                 <span className="italic">{meaning}</span>
               </div>
             </div>
           )}
 
+          {/* Compact 1-6 Guess Distribution */}
+          {(() => {
+            const distValues = [1, 2, 3, 4, 5, 6].map((n) => guessDistribution[n] || 0);
+            const maxDist = Math.max(1, ...distValues);
+            return (
+              <div className="pt-1 border-t border-[var(--border-color)] text-left">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1">
+                  {isTr ? '1–6 Deneme Dağılımı' : 'Guess Distribution'}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
+                  {[1, 2, 3, 4, 5, 6].map((attempt) => {
+                    const count = guessDistribution[attempt] || 0;
+                    const pct = Math.max(10, Math.round((count / maxDist) * 100));
+                    const isWinRow = gameStatus === 'won' && guesses.length === attempt;
+                    return (
+                      <div key={attempt} className="flex items-center gap-1.5 text-[11px] font-mono">
+                        <span className="w-3 font-bold text-[var(--text-secondary)]">{attempt}</span>
+                        <div className="flex-1 bg-[var(--bg-secondary)] rounded h-4 overflow-hidden">
+                          <div
+                            className={`h-full rounded flex items-center justify-end px-1.5 text-[10px] font-bold ${
+                              isWinRow
+                                ? 'bg-emerald-600 text-white'
+                                : count > 0
+                                ? 'bg-[var(--accent-color)] text-[var(--accent-contrast)]'
+                                : 'bg-[var(--border-color)] text-[var(--text-secondary)]'
+                            }`}
+                            style={{ width: `${count === 0 ? 10 : pct}%` }}
+                          >
+                            {count}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Share Buttons */}
-          <div className="flex items-center justify-center gap-2 mt-1">
+          <div className="flex items-center justify-center gap-2 pt-0.5">
             <button
               onClick={handleShare}
-              className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-zinc-700 rounded-lg font-bold text-[11px] transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 bg-[var(--bg-secondary)] hover:bg-[var(--accent-light)] text-[var(--text-primary)] border border-[var(--border-color)] rounded-lg font-bold text-[11px] transition shadow-sm flex items-center gap-1.5 cursor-pointer"
             >
-              <Share2 size={13} className="text-amber-400" />
+              <Share2 size={13} className="text-[var(--accent-color)]" />
               <span>{isTr ? 'Skoru Paylaş' : 'Share Score'}</span>
             </button>
 
             <button
               onClick={() => startNewRound()}
-              className="px-3 py-1 bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 rounded-lg font-bold text-[11px] transition shadow-sm cursor-pointer"
+              className="px-3 py-1.5 bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 rounded-lg font-bold text-[11px] transition shadow-sm cursor-pointer"
             >
               {isTr ? 'Sıradaki ➔' : 'Next ➔'}
             </button>
@@ -532,10 +640,10 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
         </div>
       )}
 
-      {/* LÜKS KLAVYE TEPSİSİ (Tactile Keyboard - Dynamic Theme) */}
-      <div className="w-full max-w-lg sm:max-w-xl md:max-w-2xl p-1 sm:p-1.5 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-lg backdrop-blur-xs space-y-1 shrink-0">
+      {/* LÜKS KLAVYE TEPSİSİ (Tactile Ergonomic Keyboard - 40-44px Thumb Targets) */}
+      <div className="w-full max-w-xl sm:max-w-2xl md:max-w-3xl p-1.5 sm:p-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-lg backdrop-blur-xs space-y-1.5 shrink-0">
         {keyboardRows.map((row, rIdx) => (
-          <div key={rIdx} className="flex justify-center gap-0.5 sm:gap-1 w-full">
+          <div key={rIdx} className="flex justify-center gap-1 sm:gap-1.5 w-full">
             {row.map((key) => {
               const customStatus = getKeyStatus(key);
               const isSpecial = key === 'GİR' || key === 'ENTER' || key === '⌫';
@@ -543,14 +651,14 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
                 <button
                   key={key}
                   onClick={() => handleKey(key === '⌫' ? 'BACKSPACE' : key)}
-                  className={`h-7 sm:h-8 md:h-8.5 rounded-lg sm:rounded-xl font-black text-xs sm:text-sm border transition active:scale-95 shadow-xs cursor-pointer flex items-center justify-center ${
+                  className={`h-10 sm:h-11 rounded-xl font-black text-xs sm:text-sm border transition active:scale-95 shadow-xs cursor-pointer flex items-center justify-center ${
                     customStatus
                       ? customStatus
                       : 'bg-[var(--bg-card)] border-[var(--border-color)] text-[var(--text-primary)] hover:border-[var(--accent-color)] hover:text-[var(--accent-color)]'
                   } ${
                     isSpecial
-                      ? 'flex-[1.4] max-w-[62px] px-1 sm:px-2 bg-[var(--accent-light)] text-[var(--accent-color)] border-[var(--accent-color)]/30 font-extrabold text-[10px] sm:text-xs'
-                      : 'flex-1 max-w-[42px]'
+                      ? 'flex-[1.5] max-w-[74px] px-1.5 sm:px-2.5 bg-[var(--accent-light)] text-[var(--accent-color)] border-[var(--accent-color)]/30 font-extrabold text-[11px] sm:text-xs'
+                      : 'flex-1 max-w-[52px]'
                   }`}
                 >
                   {key}

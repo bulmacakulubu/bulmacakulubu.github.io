@@ -989,9 +989,9 @@ export default function App() {
           </div>
         </header>
 
-        {/* Game Container (First screen fits game cleanly, scrollable below for editorial guide) */}
+        {/* Game Container (Uniform max-w-4xl stage, first screen fits game cleanly, scrollable below for editorial guide) */}
         <div id="main-content" className={`flex-1 overflow-y-auto ${isZenMode ? 'p-0 sm:p-1' : 'px-2 sm:px-4 py-1'} flex flex-col items-center justify-start w-full min-h-0`}>
-          <div className="w-full min-h-full flex flex-col items-center justify-start transition-all duration-300 shrink-0">
+          <div className="w-full max-w-4xl mx-auto min-h-[calc(100vh-145px)] flex flex-col items-center justify-center py-1 sm:py-2 transition-all duration-300 shrink-0">
             <React.Suspense fallback={<GameLoadingSkeleton language={settings.language} />}>
             {activeGame === 'kelime-bulmaca' && (
               <KelimeBulmaca
