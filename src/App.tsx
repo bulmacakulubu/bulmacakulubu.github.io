@@ -20,6 +20,7 @@ import { LegalModal } from './components/LegalModal';
 import { LeaderboardModal } from './components/LeaderboardModal';
 import { ShareModal } from './components/ShareModal';
 import { GlobalToast } from './components/GlobalToast';
+import { GameEditorialSection } from './components/GameEditorialSection';
 
 // Code-split all games via React.lazy for instant sub-second initial paint and minimal bundle size
 const KelimeBulmaca = React.lazy(() => import('./games/KelimeBulmaca').then((m) => ({ default: m.KelimeBulmaca })));
@@ -132,6 +133,10 @@ const VALID_GAME_IDS: GameId[] = [
 
 function getInitialGame(): GameId {
   if (typeof window !== 'undefined') {
+    const pathSlug = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] as GameId;
+    if (pathSlug && VALID_GAME_IDS.includes(pathSlug)) {
+      return pathSlug;
+    }
     const params = new URLSearchParams(window.location.search);
     const gameParam = params.get('game') as GameId | null;
     if (gameParam && VALID_GAME_IDS.includes(gameParam)) {
@@ -185,20 +190,28 @@ export default function App() {
   const [multiplayerSession, setMultiplayerSession] = useState<MultiplayerSession | null>(null);
   const [incomingMultiplayerMessage, setIncomingMultiplayerMessage] = useState<MultiplayerMessage | null>(null);
 
-  // Synchronized Game Selection with History & Deep-Linking
+  // Synchronized Game Selection with Clean Path Routing & Deep-Linking
   const handleSelectGame = (gameId: GameId, pushToHistory = true) => {
     setActiveGame(gameId);
     setIsMobileMenuOpen(false);
     if (pushToHistory && typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('game', gameId);
-      window.history.pushState({ game: gameId }, '', url.toString());
+      const targetPath = `/${gameId}/`;
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ game: gameId }, '', targetPath);
+      }
+      const mainEl = document.getElementById('main-content');
+      if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   // Browser Back/Forward navigation listener
   useEffect(() => {
     const handlePopState = () => {
+      const pathSlug = window.location.pathname.replace(/^\/+|\/+$/g, '').split('/')[0] as GameId;
+      if (pathSlug && VALID_GAME_IDS.includes(pathSlug)) {
+        setActiveGame(pathSlug);
+        return;
+      }
       const params = new URLSearchParams(window.location.search);
       const gameParam = params.get('game') as GameId | null;
       if (gameParam && VALID_GAME_IDS.includes(gameParam)) {
@@ -945,9 +958,9 @@ export default function App() {
           </div>
         </header>
 
-        {/* Game Container (Responsive, Uniform, Clean Scroll, 100% Yellow-Box Bounds) */}
-        <div id="main-content" className={`flex-1 overflow-y-auto lg:overflow-hidden ${isZenMode ? 'p-0 sm:p-1' : 'px-2 sm:px-4 py-1'} flex flex-col items-center justify-start w-full min-h-0`}>
-          <div className="w-full h-full flex flex-col items-center justify-start transition-all duration-300 min-h-0">
+        {/* Game Container (First screen fits game cleanly, scrollable below for editorial guide) */}
+        <div id="main-content" className={`flex-1 overflow-y-auto ${isZenMode ? 'p-0 sm:p-1' : 'px-2 sm:px-4 py-1'} flex flex-col items-center justify-start w-full min-h-0`}>
+          <div className="w-full min-h-full flex flex-col items-center justify-start transition-all duration-300 shrink-0">
             <React.Suspense fallback={<GameLoadingSkeleton language={settings.language} />}>
             {activeGame === 'kelime-bulmaca' && (
               <KelimeBulmaca
@@ -1073,6 +1086,15 @@ export default function App() {
             )}
             </React.Suspense>
           </div>
+
+          {/* Visible Below-the-Fold Editorial Rules, Tips & Info Links for Users & Crawlers */}
+          {!isZenMode && (
+            <GameEditorialSection
+              gameId={activeGame}
+              language={settings.language}
+              onSelectGame={(g) => handleSelectGame(g)}
+            />
+          )}
         </div>
 
         {/* Bottom AdSense Banner (Docked at the bottom of the main content column) */}

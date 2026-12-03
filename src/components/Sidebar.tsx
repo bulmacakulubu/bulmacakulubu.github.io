@@ -501,11 +501,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }}
               onMouseLeave={() => setHoveredGame(null)}
             >
-              <button
-                onClick={() => {
+              <a
+                href={`/${item.id}/`}
+                onClick={(e) => {
+                  e.preventDefault();
                   onSelectGame(item.id);
                   setHoveredGame(null);
                 }}
+                aria-current={isActive ? 'page' : undefined}
                 className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer ${
                   isActive
                     ? 'font-bold shadow-2xs'
@@ -530,7 +533,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   />
                   <span className="truncate text-xs">{item.label}</span>
                 </div>
-              </button>
+              </a>
             </div>
           );
         })}
@@ -574,45 +577,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
           </button>
 
-          {/* Visible Legal & Policy Links Required by Google AdSense Policy */}
-          {onOpenLegal && (
-            <div className="pt-2 px-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] text-[var(--text-secondary)]">
-              <button
-                onClick={() => onOpenLegal('about')}
-                className="hover:underline hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                {language === 'tr' ? 'Hakkımızda & Künye' : 'About'}
-              </button>
-              <span>•</span>
-              <button
-                onClick={() => onOpenLegal('guides')}
-                className="hover:underline hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                {language === 'tr' ? 'Oyun Rehberi' : 'Guides'}
-              </button>
-              <span>•</span>
-              <button
-                onClick={() => onOpenLegal('faq')}
-                className="hover:underline hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                {language === 'tr' ? 'SSS' : 'FAQ'}
-              </button>
-              <span>•</span>
-              <button
-                onClick={() => onOpenLegal('privacy')}
-                className="hover:underline hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                {language === 'tr' ? 'Gizlilik & KVKK' : 'Privacy'}
-              </button>
-              <span>•</span>
-              <button
-                onClick={() => onOpenLegal('terms')}
-                className="hover:underline hover:text-[var(--text-primary)] cursor-pointer"
-              >
-                {language === 'tr' ? 'Kullanım Şartları' : 'Terms'}
-              </button>
-            </div>
-          )}
+          {/* Real Crawlable Editorial & Legal Links Required by Google AdSense Policy */}
+          <div className="pt-2 px-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] text-[var(--text-secondary)]">
+            <a
+              href="/hakkimizda.html"
+              className="hover:underline hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              {language === 'tr' ? 'Hakkımızda' : 'About'}
+            </a>
+            <span>•</span>
+            <a
+              href="/oyun-rehberi.html"
+              className="hover:underline hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              {language === 'tr' ? 'Oyun Rehberi' : 'Guides'}
+            </a>
+            <span>•</span>
+            <a
+              href="/sss.html"
+              className="hover:underline hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              {language === 'tr' ? 'SSS' : 'FAQ'}
+            </a>
+            <span>•</span>
+            <a
+              href="/gizlilik-politikasi.html"
+              className="hover:underline hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              {language === 'tr' ? 'Gizlilik & Şartlar' : 'Privacy & Terms'}
+            </a>
+          </div>
         </div>
       </div>
 
