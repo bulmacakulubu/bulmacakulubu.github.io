@@ -259,7 +259,7 @@ export const Anagram: React.FC<AnagramProps> = ({
     .sort((a, b) => a - b);
 
   return (
-    <div className="w-full h-full max-h-[calc(100vh-125px)] flex flex-col items-center justify-between select-none py-1 relative max-w-3xl xl:max-w-4xl">
+    <div className="w-full flex flex-col items-center justify-start select-none py-1 relative max-w-3xl xl:max-w-4xl space-y-2.5">
       {/* Control Bar */}
       <div className="w-full flex items-center justify-between pb-1.5 border-b border-[var(--border-color)]">
         <div className="flex items-center gap-2">

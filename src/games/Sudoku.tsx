@@ -238,7 +238,7 @@ export const Sudoku: React.FC<SudokuProps> = ({
   };
 
   return (
-    <div className="w-full h-full max-h-[calc(100vh-125px)] flex flex-col items-center justify-between select-none py-1 max-w-xl">
+    <div className="w-full flex flex-col items-center justify-start select-none py-1 max-w-3xl space-y-2">
       {/* UNIFORM CONTROL BAR */}
       <div className="w-full flex items-center justify-between pb-1.5 border-b border-[var(--border-color)]">
         {/* LEFT: Difficulty selector */}

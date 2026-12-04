@@ -474,7 +474,7 @@ export const KareBulmaca: React.FC<KareBulmacaProps> = ({
   const totalClues = puzzle.clues.length;
 
   return (
-    <div className="w-full h-full max-h-[calc(100vh-125px)] flex flex-col items-center justify-between select-none py-1 relative max-w-5xl xl:max-w-6xl">
+    <div className="w-full flex flex-col items-center justify-start select-none py-1 relative max-w-4xl space-y-2">
       {/* Top Control Bar */}
       <div className="w-full flex items-center justify-between pb-1 border-b border-[var(--border-color)]">
         <div className="flex items-center gap-2">

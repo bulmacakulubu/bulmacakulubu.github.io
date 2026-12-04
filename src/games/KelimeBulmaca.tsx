@@ -355,7 +355,7 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
   const keyboardRows = isTr ? keyboardRowsTR : keyboardRowsEN;
 
   return (
-    <div className="w-full h-full max-h-[calc(100vh-125px)] flex flex-col items-center justify-between px-2 sm:px-4 py-1 select-none relative max-w-2xl sm:max-w-3xl xl:max-w-4xl mx-auto overflow-hidden">
+    <div className="w-full flex flex-col items-center justify-start px-2 sm:px-4 py-1 select-none relative max-w-3xl xl:max-w-4xl mx-auto space-y-2">
       {/* 1v1 Multiplayer Opponent Live Bar */}
       {isMultiplayer && (
         <div className="w-full max-w-xl sm:max-w-2xl p-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-color)] flex items-center justify-between text-xs font-bold text-[var(--text-primary)] animate-fadeIn shrink-0">
@@ -508,10 +508,10 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
 
             const cellSize =
               wordLength === 9
-                ? 'w-9 sm:w-12 md:w-14 h-9 sm:h-11 md:h-12 text-xs sm:text-sm font-black'
+                ? 'w-9 sm:w-12 md:w-14 h-8.5 sm:h-10 md:h-11 text-xs sm:text-sm font-black'
                 : wordLength === 7
-                ? 'w-11 sm:w-14 md:w-16 h-10 sm:h-11.5 md:h-12.5 text-sm sm:text-base font-black'
-                : 'w-12 sm:w-15 md:w-16 h-11 sm:h-12.5 md:h-13.5 text-lg sm:text-xl font-black';
+                ? 'w-11 sm:w-14 md:w-16 h-9 sm:h-10.5 md:h-11.5 text-sm sm:text-base font-black'
+                : 'w-12 sm:w-14 md:w-15 h-9.5 sm:h-11 md:h-12 text-lg sm:text-xl font-black';
 
             return (
               <div
