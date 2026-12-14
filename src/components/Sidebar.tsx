@@ -580,6 +580,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Real Crawlable Editorial & Legal Links Required by Google AdSense Policy */}
           <div className="pt-2 px-1 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] text-[var(--text-secondary)]">
             <a
+              href="/makaleler/"
+              className="hover:underline hover:text-[var(--text-primary)] cursor-pointer font-semibold text-[var(--accent-color)]"
+            >
+              {language === 'tr' ? 'Dergi & Yazılar' : 'Articles'}
+            </a>
+            <span>•</span>
+            <a
               href="/hakkimizda.html"
               className="hover:underline hover:text-[var(--text-primary)] cursor-pointer"
             >

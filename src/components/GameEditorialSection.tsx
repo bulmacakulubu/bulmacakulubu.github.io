@@ -323,9 +323,49 @@ export const GameEditorialSection: React.FC<GameEditorialSectionProps> = ({
         </div>
       </div>
 
+      {/* Öne Çıkan Strateji & Kültür Yazıları */}
+      <div className="pt-3 border-t border-[var(--border-color)]">
+        <div className="flex items-center justify-between mb-2">
+          <h4 className="font-bold text-xs text-[var(--accent-color)] flex items-center gap-1.5">
+            <BookOpen size={13} />
+            <span>{isTr ? 'Zeka & Strateji Dergisinden Seçmeler' : 'Featured Strategy Articles'}</span>
+          </h4>
+          <a href="/makaleler/" className="text-[11px] font-bold text-[var(--accent-color)] hover:underline">
+            {isTr ? 'Tüm Yazılar →' : 'All Articles →'}
+          </a>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11px]">
+          <a
+            href="/makaleler/satranc-acilis-rehberi.html"
+            className="p-2.5 rounded-xl bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] hover:border-[var(--accent-color)] transition block"
+          >
+            <span className="font-bold text-[var(--text-primary)] block mb-0.5">Satranç Açılış Rehberi</span>
+            <span className="text-[var(--text-secondary)] line-clamp-2">Merkez kontrolü, İtalyan Açılışı ve Sicilya Savunması ilkeleri.</span>
+          </a>
+          <a
+            href="/makaleler/kelime-bulmaca-taktikleri.html"
+            className="p-2.5 rounded-xl bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] hover:border-[var(--accent-color)] transition block"
+          >
+            <span className="font-bold text-[var(--text-primary)] block mb-0.5">Wordle Başlangıç Taktikleri</span>
+            <span className="text-[var(--text-secondary)] line-clamp-2">Türkçe harf sıklığına göre 3-4 denemede kesin çözüm stratejileri.</span>
+          </a>
+          <a
+            href="/makaleler/sudoku-ileri-teknikler.html"
+            className="p-2.5 rounded-xl bg-[var(--bg-secondary)]/60 border border-[var(--border-color)] hover:border-[var(--accent-color)] transition block"
+          >
+            <span className="font-bold text-[var(--text-primary)] block mb-0.5">Sudoku İleri Teknikler</span>
+            <span className="text-[var(--text-secondary)] line-clamp-2">Tahmin yürütmeden Naked Pairs ve X-Wing ile çözüm yöntemleri.</span>
+          </a>
+        </div>
+      </div>
+
       {/* Real Crawlable Editorial Navigation Footer */}
       <div className="pt-3 border-t border-[var(--border-color)] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
         <div className="flex flex-wrap items-center gap-3">
+          <a href="/makaleler/" className="inline-flex items-center gap-1 hover:text-[var(--accent-color)] hover:underline font-semibold">
+            <BookOpen size={12} />
+            <span>{isTr ? 'Dergi & Yazılar' : 'Articles'}</span>
+          </a>
           <a href="/hakkimizda.html" className="inline-flex items-center gap-1 hover:text-[var(--accent-color)] hover:underline font-semibold">
             <Info size={12} />
             <span>{isTr ? 'Hakkımızda & Künye' : 'About Us'}</span>
