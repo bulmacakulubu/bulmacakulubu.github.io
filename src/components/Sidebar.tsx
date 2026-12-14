@@ -18,8 +18,10 @@ import {
   Smartphone,
   ShieldCheck,
   BookOpen,
+  Flame,
 } from 'lucide-react';
 import { GameId, Track } from '../types';
+import { getTimeUntilMidnightTr } from '../utils/dailyChallenge';
 
 interface SidebarProps {
   activeGame: GameId;
@@ -39,6 +41,7 @@ interface SidebarProps {
   onPrevTrack: () => void;
   onOpenFloatingMusic?: () => void;
   isPremium?: boolean;
+  dailyStreak?: number;
   onOpenLegal?: (tab?: 'about' | 'guides' | 'faq' | 'privacy' | 'cookies' | 'terms') => void;
 }
 
@@ -412,11 +415,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onPrevTrack,
   onOpenFloatingMusic,
   isPremium,
+  dailyStreak = 0,
   onOpenLegal,
 }) => {
   const [hoveredGame, setHoveredGame] = useState<{ id: GameId; top: number } | null>(null);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [countdown, setCountdown] = useState<string>(() => getTimeUntilMidnightTr());
   const gameItems = language === 'tr' ? GAME_ITEMS_TR : GAME_ITEMS_EN;
+
+  React.useEffect(() => {
+    const timer = setInterval(() => {
+      setCountdown(getTimeUntilMidnightTr());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   React.useEffect(() => {
     const handler = (e: any) => {
@@ -534,6 +546,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   />
                   <span className="truncate text-xs">{item.label}</span>
                 </div>
+                {item.id === 'gunun-bulmacasi' && (
+                  <div className="flex items-center gap-1 shrink-0 ml-1">
+                    {dailyStreak > 0 && (
+                      <span
+                        className={`inline-flex items-center gap-0.5 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full ${
+                          isActive
+                            ? 'bg-white/20 text-[var(--accent-contrast)]'
+                            : 'bg-amber-500/15 text-amber-700'
+                        }`}
+                        title={language === 'tr' ? `${dailyStreak} Günlük Seri` : `${dailyStreak}-Day Streak`}
+                      >
+                        <Flame size={10} className="shrink-0" />
+                        <span>{dailyStreak}</span>
+                      </span>
+                    )}
+                    <span
+                      className={`text-[9px] font-mono tabular-nums px-1.5 py-0.5 rounded ${
+                        isActive
+                          ? 'bg-white/15 text-[var(--accent-contrast)]'
+                          : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--border-color)]'
+                      }`}
+                      title={language === 'tr' ? 'Yeni bulmacaya kalan süre' : 'Time until next daily puzzle'}
+                    >
+                      {countdown}
+                    </span>
+                  </div>
+                )}
               </a>
             </div>
           );

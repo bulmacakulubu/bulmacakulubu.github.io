@@ -679,6 +679,7 @@ export default function App() {
           onPrevTrack={handlePrevTrack}
           onOpenFloatingMusic={() => setIsFloatingMusicOpen((prev) => !prev)}
           isPremium={currentUser.isPremium}
+          dailyStreak={Math.max(stats['gunun-bulmacasi']?.streak || 0, stats['kelime-bulmaca']?.streak || 0)}
           onOpenLegal={(tab) => handleOpenLegal(tab)}
         />
       </div>
@@ -728,6 +729,7 @@ export default function App() {
                 setIsMobileMenuOpen(false);
               }}
               isPremium={currentUser.isPremium}
+              dailyStreak={Math.max(stats['gunun-bulmacasi']?.streak || 0, stats['kelime-bulmaca']?.streak || 0)}
               onOpenLegal={(tab) => {
                 handleOpenLegal(tab);
                 setIsMobileMenuOpen(false);

@@ -21,6 +21,13 @@ import { triggerAdBreak } from '../utils/adSenseService';
 import { showToast } from '../utils/toastService';
 import { MultiplayerSession, GameStats } from '../types';
 import { MultiplayerMessage } from '../utils/multiplayer';
+import {
+  getDailyNumber,
+  getDailyDateKey,
+  getDailyWordIndex,
+  loadDailyWordleState,
+  saveDailyWordleState,
+} from '../utils/dailyChallenge';
 
 interface KelimeBulmacaProps {
   onGameEnd: (won: boolean, timeOrScore?: number) => void;
@@ -53,6 +60,8 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
   const isMultiplayer = !!multiplayerSession && multiplayerSession.connected;
 
   const [wordLength, setWordLength] = useState<5 | 7 | 9>(5);
+  const [playMode, setPlayMode] = useState<'daily' | 'unlimited'>('unlimited');
+  const dailyNumber = getDailyNumber();
   const [solution, setSolution] = useState(isTr ? 'KİTAP' : 'APPLE');
   const [guesses, setGuesses] = useState<string[]>([]);
   const [currentGuess, setCurrentGuess] = useState('');
@@ -92,7 +101,30 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
     emojis?: string;
   } | null>(null);
 
-  const startNewRound = async (length = wordLength) => {
+  const startNewRound = async (length = wordLength, targetMode = playMode) => {
+    if (targetMode === 'daily') {
+      const pool = await fetchWordList(language, 5);
+      const dailySol = pool[getDailyWordIndex(pool.length, language === 'tr' ? 1 : 2)] || (isTr ? 'KİTAP' : 'APPLE');
+      const savedDaily = loadDailyWordleState(language);
+      setWordLength(5);
+      if (savedDaily && savedDaily.solution === dailySol) {
+        setSolution(savedDaily.solution);
+        setGuesses(savedDaily.guesses);
+        setGameStatus(savedDaily.status);
+      } else {
+        setSolution(dailySol);
+        setGuesses([]);
+        setGameStatus('playing');
+      }
+      setCurrentGuess('');
+      setStartTime(Date.now());
+      setMeaning(null);
+      setRevealedIndices([]);
+      setOpponentProgress(null);
+      setPoolStats({ seenCount: 1, totalCount: pool.length });
+      return;
+    }
+
     const pool = await fetchWordList(language, length);
     const poolKey = `wordle_${language}_${length}`;
     const result = pickUnseenWord(poolKey, pool);
@@ -127,8 +159,8 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
   };
 
   useEffect(() => {
-    startNewRound(wordLength);
-  }, [wordLength, language]);
+    startNewRound(wordLength, playMode);
+  }, [wordLength, language, playMode]);
 
   // Handle incoming multiplayer messages
   useEffect(() => {
@@ -213,11 +245,19 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
   const handleShare = async () => {
     const grid = generateWordleEmojiGrid(guesses, solution);
     const scoreStr = gameStatus === 'won' ? `${guesses.length}/6` : 'X/6';
+    const isDaily = playMode === 'daily';
     await shareScore({
-      title: 'Bulmaca Kulübü - Kelime Bulmaca',
-      gameName: isTr ? 'Kelime Bulmaca' : 'Word Puzzle',
-      scoreOrAttempts: scoreStr,
+      title: isDaily
+        ? `Bulmaca Kulübü #${dailyNumber} — ${scoreStr} 🔥`
+        : 'Bulmaca Kulübü - Kelime Bulmaca',
+      gameName: isDaily
+        ? `Bulmaca Kulübü #${dailyNumber}`
+        : isTr
+        ? 'Kelime Bulmaca'
+        : 'Word Puzzle',
+      scoreOrAttempts: isDaily ? `${scoreStr} 🔥` : scoreStr,
       emojiGrid: grid,
+      url: 'https://unscrambled.tr/kelime-bulmaca/',
     });
   };
 
@@ -254,6 +294,16 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
             won: didWin,
             emojis: generateWordleEmojiGrid(newGuesses, solution),
           },
+        });
+      }
+
+      if (playMode === 'daily') {
+        saveDailyWordleState({
+          dateKey: getDailyDateKey(),
+          language: language === 'en' ? 'en' : 'tr',
+          solution,
+          guesses: newGuesses,
+          status: didWin ? 'won' : newGuesses.length >= 6 ? 'lost' : 'playing',
         });
       }
 
@@ -379,26 +429,45 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
 
       {/* UNIFORM CONTROL BAR */}
       <div className="w-full max-w-xl sm:max-w-2xl md:max-w-3xl flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--border-color)] shrink-0">
-        {/* Length selector */}
-        <div className="flex bg-[var(--bg-card)] p-0.5 rounded-xl text-xs font-semibold border border-[var(--border-color)]">
-          {[5, 7, 9].map((len) => (
-            <button
-              key={len}
-              onClick={() => {
-                if (isMultiplayer) return;
-                setWordLength(len as any);
-                startNewRound(len as any);
-              }}
-              disabled={isMultiplayer}
-              className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg transition font-extrabold text-[11px] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none ${
-                wordLength === len
-                  ? 'bg-[var(--accent-color)] !text-[var(--accent-contrast)] shadow-xs font-black'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {isTr ? `${len} Harf` : `${len} Letters`}
-            </button>
-          ))}
+        {/* Daily #Number vs Unlimited Length selector */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            onClick={() => {
+              if (isMultiplayer) return;
+              setPlayMode((prev) => (prev === 'daily' ? 'unlimited' : 'daily'));
+            }}
+            disabled={isMultiplayer}
+            className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold border transition cursor-pointer ${
+              playMode === 'daily'
+                ? 'bg-[var(--accent-color)] !text-[var(--accent-contrast)] border-[var(--accent-color)] shadow-xs'
+                : 'bg-[var(--bg-card)] text-[var(--text-primary)] border-[var(--border-color)] hover:border-[var(--accent-color)]'
+            }`}
+            title={isTr ? 'Herkes için ortak günlük 5 harfli kelime' : 'Shared daily 5-letter challenge'}
+          >
+            {isTr ? `Günlük #${dailyNumber}` : `Daily #${dailyNumber}`}
+          </button>
+
+          <div className="flex bg-[var(--bg-card)] p-0.5 rounded-xl text-xs font-semibold border border-[var(--border-color)]">
+            {[5, 7, 9].map((len) => (
+              <button
+                key={len}
+                onClick={() => {
+                  if (isMultiplayer) return;
+                  setPlayMode('unlimited');
+                  setWordLength(len as any);
+                  startNewRound(len as any, 'unlimited');
+                }}
+                disabled={isMultiplayer}
+                className={`px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg transition font-extrabold text-[11px] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none ${
+                  playMode === 'unlimited' && wordLength === len
+                    ? 'bg-[var(--accent-color)] !text-[var(--accent-contrast)] shadow-xs font-black'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {isTr ? `${len} Harf` : `${len} Letters`}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Metric + Memory Progress */}
@@ -631,10 +700,22 @@ export const KelimeBulmaca: React.FC<KelimeBulmacaProps> = ({
             </button>
 
             <button
-              onClick={() => startNewRound()}
+              onClick={() => {
+                if (playMode === 'daily') {
+                  setPlayMode('unlimited');
+                } else {
+                  startNewRound();
+                }
+              }}
               className="px-3 py-1.5 bg-[var(--accent-color)] text-[var(--accent-contrast)] hover:opacity-90 rounded-lg font-bold text-[11px] transition shadow-sm cursor-pointer"
             >
-              {isTr ? 'Sıradaki ➔' : 'Next ➔'}
+              {playMode === 'daily'
+                ? isTr
+                  ? 'Sınırsız Modda Oyna ➔'
+                  : 'Play Unlimited ➔'
+                : isTr
+                ? 'Sıradaki ➔'
+                : 'Next ➔'}
             </button>
           </div>
         </div>
