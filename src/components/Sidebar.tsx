@@ -17,6 +17,7 @@ import {
   Shuffle,
   Smartphone,
   ShieldCheck,
+  BookOpen,
 } from 'lucide-react';
 import { GameId, Track } from '../types';
 
@@ -538,9 +539,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
           );
         })}
 
-        {/* Settings & PWA buttons placed directly below Nokta Avı and above the ad banner */}
-        <div className={`pt-2 pb-2 px-1 space-y-1.5 ${!isPremium ? 'mb-20' : 'mb-4'}`}>
+        {/* Editorial Magazine & Strategy Articles Button right below Games */}
+        <div className="pt-2 px-1">
           <div className="border-t border-[var(--border-color)] mb-2 opacity-60"></div>
+          <a
+            href="/makaleler/"
+            className="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-[var(--accent-color)]/30 bg-[var(--accent-light)]/60 hover:bg-[var(--accent-light)] text-[var(--text-primary)] text-xs font-bold transition shadow-2xs group cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-color)] focus-visible:outline-none"
+          >
+            <div className="flex items-center gap-2.5 truncate">
+              <div className="w-6 h-6 rounded-lg bg-[var(--accent-color)] text-[var(--accent-contrast)] group-hover:scale-105 flex items-center justify-center transition shrink-0">
+                <BookOpen size={13} />
+              </div>
+              <span className="truncate">
+                {language === 'tr' ? 'Dergi & Makaleler' : 'Strategy Articles'}
+              </span>
+            </div>
+            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[var(--bg-card)] text-[var(--accent-color)] border border-[var(--border-color)] shrink-0">
+              {language === 'tr' ? '6 Yazı' : '6'}
+            </span>
+          </a>
+        </div>
+
+        {/* Settings & PWA buttons placed directly below and above the ad banner */}
+        <div className={`pt-1.5 pb-2 px-1 space-y-1.5 ${!isPremium ? 'mb-20' : 'mb-4'}`}>
 
           {/* PWA Home Screen Shortcut Button */}
           <button
