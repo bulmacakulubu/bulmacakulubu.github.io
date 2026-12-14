@@ -2,22 +2,15 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { GameId, Settings, AllStats, Track, UserProfile, MultiplayerSession } from './types';
 import { loadStats, saveStats, updateGameStats, loadSettings, saveSettings } from './utils/storage';
 import { loadUserProfile, saveUserProfile } from './utils/auth';
-import { multiplayerService, MultiplayerMessage } from './utils/multiplayer';
+import type { MultiplayerMessage } from './utils/multiplayer';
 import { Sidebar } from './components/Sidebar';
-import { SettingsModal } from './components/SettingsModal';
-import { AuthModal } from './components/AuthModal';
-import { MultiplayerModal } from './components/MultiplayerModal';
 import { FlyingBird } from './components/FlyingBird';
-import { FloatingMusicStation } from './components/FloatingMusicStation';
 import { BUILT_IN_TRACKS, TURKISH_RADIO_STATIONS, startAmbientMusic, stopAmbientMusic, setAmbientVolume, playStreamTrack, stopStreamTrack } from './utils/audio';
 import { Music, Radio, Disc, FolderOpen, Sparkles, Volume2, VolumeX, Play, Pause, SkipBack, SkipForward, ListMusic, Users, ShieldCheck, Crown, Settings as SettingsIcon, FileText, Maximize2, Minimize2, Scan, Eye, EyeOff, Trophy, Boxes, Grid3X3, Type, LayoutGrid, Shuffle, Search, Grid, Layers, UserX, Menu, X } from 'lucide-react';
 import { isUserPremium } from './utils/revenueCat';
 import { checkUrlForVipActivation } from './utils/shopier';
 import confetti from 'canvas-confetti';
 import { AdSenseBanner } from './components/AdSenseBanner';
-import { RemoveAdsModal } from './components/RemoveAdsModal';
-import { LegalModal } from './components/LegalModal';
-import { LeaderboardModal } from './components/LeaderboardModal';
 import { ShareModal } from './components/ShareModal';
 import { GlobalToast } from './components/GlobalToast';
 import { GameEditorialSection } from './components/GameEditorialSection';
@@ -59,6 +52,13 @@ const NoktaAvi = lazyWithRetry(() => import('./games/NoktaAvi').then((m) => ({ d
 const Baglantilar = lazyWithRetry(() => import('./games/Baglantilar').then((m) => ({ default: m.Baglantilar })));
 const Nonogram = lazyWithRetry(() => import('./games/Nonogram').then((m) => ({ default: m.Nonogram })));
 const DailyPuzzleView = lazyWithRetry(() => import('./components/DailyPuzzleView').then((m) => ({ default: m.DailyPuzzleView })));
+const SettingsModal = lazyWithRetry(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
+const AuthModal = lazyWithRetry(() => import('./components/AuthModal').then((m) => ({ default: m.AuthModal })));
+const MultiplayerModal = lazyWithRetry(() => import('./components/MultiplayerModal').then((m) => ({ default: m.MultiplayerModal })));
+const FloatingMusicStation = lazyWithRetry(() => import('./components/FloatingMusicStation').then((m) => ({ default: m.FloatingMusicStation })));
+const RemoveAdsModal = lazyWithRetry(() => import('./components/RemoveAdsModal').then((m) => ({ default: m.RemoveAdsModal })));
+const LegalModal = lazyWithRetry(() => import('./components/LegalModal').then((m) => ({ default: m.LegalModal })));
+const LeaderboardModal = lazyWithRetry(() => import('./components/LeaderboardModal').then((m) => ({ default: m.LeaderboardModal })));
 
 const GAME_HEADER_INFO: Record<GameId, { tr: { title: string; desc: string }; en: { title: string; desc: string } }> = {
   'kelime-bulmaca': {
@@ -997,6 +997,8 @@ export default function App() {
               <img
                 src={currentUser.avatar}
                 alt={currentUser.name}
+                width={20}
+                height={20}
                 className="w-5 h-5 rounded-full object-cover border border-blue-500/40 shrink-0"
               />
               <span className="hidden sm:inline font-bold max-w-[100px] truncate">
@@ -1021,7 +1023,11 @@ export default function App() {
                 stats={stats['kelime-bulmaca']}
                 onOpenMultiplayer={() => setIsMultiplayerOpen(true)}
                 multiplayerSession={multiplayerSession}
-                onSendMultiplayerAction={(msg) => multiplayerService.sendMessage(msg)}
+                onSendMultiplayerAction={(msg) =>
+                  import('./utils/multiplayer').then(({ multiplayerService }) =>
+                    multiplayerService.sendMessage(msg)
+                  )
+                }
                 incomingMultiplayerMessage={incomingMultiplayerMessage}
                 onGameEnd={(won, time) => handleGameEnd('kelime-bulmaca', won, time)}
                 isZenMode={isZenMode}
@@ -1073,7 +1079,11 @@ export default function App() {
                 soundEnabled={settings.soundEnabled}
                 onGameEnd={(won) => handleGameEnd('satranc', won)}
                 multiplayerSession={multiplayerSession}
-                onSendMultiplayerAction={(msg) => multiplayerService.sendMessage(msg)}
+                onSendMultiplayerAction={(msg) =>
+                  import('./utils/multiplayer').then(({ multiplayerService }) =>
+                    multiplayerService.sendMessage(msg)
+                  )
+                }
                 incomingMultiplayerMessage={incomingMultiplayerMessage}
                 isZenMode={isZenMode}
                 hideStats={hideGameStats}
@@ -1156,99 +1166,108 @@ export default function App() {
         />
       </main>
 
-      {/* Settings Modal */}
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        settings={settings}
-        onUpdateSettings={setSettings}
-        stats={stats}
-        onResetStats={() => {
-          localStorage.removeItem('bulmaca_kulubu_stats_v1');
-          setStats(loadStats());
-        }}
-        onOpenLegal={() => handleOpenLegal('privacy')}
-      />
+      <React.Suspense fallback={null}>
+        {isSettingsOpen && (
+          <SettingsModal
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
+            settings={settings}
+            onUpdateSettings={setSettings}
+            stats={stats}
+            onResetStats={() => {
+              localStorage.removeItem('bulmaca_kulubu_stats_v1');
+              setStats(loadStats());
+            }}
+            onOpenLegal={() => handleOpenLegal('privacy')}
+          />
+        )}
 
-      {/* Google Auth & User Profile Modal */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        user={currentUser}
-        onUserChange={setCurrentUser}
-        stats={stats}
-      />
+        {isAuthModalOpen && (
+          <AuthModal
+            isOpen={isAuthModalOpen}
+            onClose={() => setIsAuthModalOpen(false)}
+            user={currentUser}
+            onUserChange={setCurrentUser}
+            stats={stats}
+          />
+        )}
 
-      {/* 1v1 Online Multiplayer Modal */}
-      <MultiplayerModal
-        isOpen={isMultiplayerOpen}
-        onClose={() => setIsMultiplayerOpen(false)}
-        currentUser={currentUser}
-        onStartMultiplayer={(session) => {
-          setMultiplayerSession(session);
-          handleSelectGame(session.gameId);
-        }}
-        onDataMessage={(msg) => {
-          setIncomingMultiplayerMessage(msg);
-        }}
-      />
+        {isMultiplayerOpen && (
+          <MultiplayerModal
+            isOpen={isMultiplayerOpen}
+            onClose={() => setIsMultiplayerOpen(false)}
+            currentUser={currentUser}
+            onStartMultiplayer={(session) => {
+              setMultiplayerSession(session);
+              handleSelectGame(session.gameId);
+            }}
+            onDataMessage={(msg) => {
+              setIncomingMultiplayerMessage(msg);
+            }}
+          />
+        )}
 
-      {/* Floating Everywhere Music Station & Playlist (Radyo ve Yerel Müzikler Ayrı) */}
-      <FloatingMusicStation
-        isOpen={isFloatingMusicOpen}
-        onClose={() => setIsFloatingMusicOpen(false)}
-        radioTracks={radioTracks}
-        localTracks={localTracks}
-        onAddLocalTracks={handleAddLocalTracks}
-        onRemoveLocalTrack={handleRemoveLocalTrack}
-        onClearLocalTracks={handleClearLocalTracks}
-        activeTab={activeMusicTab}
-        onTabChange={setActiveMusicTab}
-        currentTrackId={currentTrackId}
-        onSelectTrack={handleSelectTrack}
-        isPlaying={isPlayingMusic}
-        onTogglePlay={handleTogglePlayMusic}
-        onNextTrack={handleNextTrack}
-        onPrevTrack={handlePrevTrack}
-        volume={settings.volume}
-        onVolumeChange={(v) => setSettings({ ...settings, volume: v })}
-        soundEnabled={settings.soundEnabled}
-        onToggleSound={handleToggleSound}
-        language={settings.language}
-        radioStatus={radioStatus}
-        playbackTime={playbackTime}
-        onSeek={handleSeek}
-      />
+        {isFloatingMusicOpen && (
+          <FloatingMusicStation
+            isOpen={isFloatingMusicOpen}
+            onClose={() => setIsFloatingMusicOpen(false)}
+            radioTracks={radioTracks}
+            localTracks={localTracks}
+            onAddLocalTracks={handleAddLocalTracks}
+            onRemoveLocalTrack={handleRemoveLocalTrack}
+            onClearLocalTracks={handleClearLocalTracks}
+            activeTab={activeMusicTab}
+            onTabChange={setActiveMusicTab}
+            currentTrackId={currentTrackId}
+            onSelectTrack={handleSelectTrack}
+            isPlaying={isPlayingMusic}
+            onTogglePlay={handleTogglePlayMusic}
+            onNextTrack={handleNextTrack}
+            onPrevTrack={handlePrevTrack}
+            volume={settings.volume}
+            onVolumeChange={(v) => setSettings({ ...settings, volume: v })}
+            soundEnabled={settings.soundEnabled}
+            onToggleSound={handleToggleSound}
+            language={settings.language}
+            radioStatus={radioStatus}
+            playbackTime={playbackTime}
+            onSeek={handleSeek}
+          />
+        )}
 
-      {/* RevenueCat Remove Ads & VIP Club Modal */}
-      <RemoveAdsModal
-        isOpen={isRemoveAdsOpen}
-        onClose={() => setIsRemoveAdsOpen(false)}
-        currentUser={currentUser}
-        onUpdateUser={(updated) => {
-          setCurrentUser(updated);
-          saveUserProfile(updated);
-        }}
-        language={settings.language}
-      />
+        {isRemoveAdsOpen && (
+          <RemoveAdsModal
+            isOpen={isRemoveAdsOpen}
+            onClose={() => setIsRemoveAdsOpen(false)}
+            currentUser={currentUser}
+            onUpdateUser={(updated) => {
+              setCurrentUser(updated);
+              saveUserProfile(updated);
+            }}
+            language={settings.language}
+          />
+        )}
 
-      {/* KVKK / GDPR, Guides, FAQ & Legal Privacy Modal */}
-      <LegalModal
-        isOpen={isLegalModalOpen}
-        onClose={() => setIsLegalModalOpen(false)}
-        language={settings.language}
-        initialTab={legalModalTab}
-      />
+        {isLegalModalOpen && (
+          <LegalModal
+            isOpen={isLegalModalOpen}
+            onClose={() => setIsLegalModalOpen(false)}
+            language={settings.language}
+            initialTab={legalModalTab}
+          />
+        )}
 
-      {/* Leaderboard & Rankings Modal */}
-      <LeaderboardModal
-        isOpen={isLeaderboardOpen}
-        onClose={() => setIsLeaderboardOpen(false)}
-        currentUser={currentUser}
-        stats={stats[activeGame]}
-        allStats={stats}
-        language={settings.language}
-      />
+        {isLeaderboardOpen && (
+          <LeaderboardModal
+            isOpen={isLeaderboardOpen}
+            onClose={() => setIsLeaderboardOpen(false)}
+            currentUser={currentUser}
+            stats={stats[activeGame]}
+            allStats={stats}
+            language={settings.language}
+          />
+        )}
+      </React.Suspense>
 
       {/* Unified Multi-Platform Social Share Modal */}
       <ShareModal language={settings.language} />

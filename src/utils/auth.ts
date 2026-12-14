@@ -2,11 +2,14 @@ import { UserProfile } from '../types';
 
 const STORAGE_KEY = 'bulmaca_user_profile';
 
+const LOCAL_AVATAR_SVG =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%238b5e3c'/%3E%3Ccircle cx='32' cy='25' r='11' fill='%23f5f2eb'/%3E%3Cpath d='M14 54c3-10 11-15 18-15s15 5 18 15' fill='%23f5f2eb'/%3E%3C/svg%3E";
+
 const DEFAULT_GUEST: UserProfile = {
   id: 'guest_local',
   name: 'Misafir Oyuncu',
   email: '',
-  avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&h=120&q=80',
+  avatar: LOCAL_AVATAR_SVG,
   provider: 'guest',
   createdAt: new Date().toISOString(),
   rating: 1200,
@@ -34,7 +37,11 @@ export function loadUserProfile(): UserProfile {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.avatar === 'string' && parsed.avatar.includes('images.unsplash.com')) {
+        parsed.avatar = LOCAL_AVATAR_SVG;
+      }
+      return parsed;
     }
   } catch {
     // fallback

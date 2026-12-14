@@ -27,9 +27,11 @@ Bulmaca Kulübü; kelime, zeka, mantık ve strateji kategorilerinde 14 farklı o
 13. **Adam Asmaca:** Klasik harf tahmin kelime bulmacası.
 14. **Günün Bulmacası:** Her 24 saatte bir yenilenen, tüm kullanıcıların aynı mücadelede yarıştığı resmi günlük meydan okuma.
 
-## Ek Özellikler
+## Ek Özellikler ve Dergi
+- **Zeka & Strateji Dergisi (/makaleler/):** Satranç açılış rehberi, Wordle başlangıç taktikleri, ileri seviye Sudoku teknikleri, Nonogram mantığı ve bilişsel sağlık üzerine 6 özgün Türkçe makale.
 - **1v1 Canlı Düello:** WebRTC (PeerJS) altyapısıyla hiçbir sunucu kaydı gerektirmeden oda koduyla arkadaşlarla canlı çok oyunculu yarışma.
-- **Canlı Radyo & Müzik İstasyonu:** Bulmaca çözerken arka planda TRT Radyo 3, TRT FM, Kral FM, CNN Türk Radyo gibi ulusal canlı yayınları dinleyebilme veya yerel MP3 ekleyebilme.
+- **Canlı Radyo & Müzik İstasyonu:** Bulmaca çözerken arka planda ulusal canlı yayınları dinleyebilme veya yerel MP3 ekleyebilme.
+- **Sıcak Kağıt & Parşömen + 4 Dinlendirici Tema:** Göz ergonomisi için tasarlanmış Sıcak Kağıt (varsayılan), Adaçayı, Sütlü Kahve ve İskandinav Arduvazı temaları.
 - **Kişisel Veri ve Gizlilik (KVKK/GDPR Uyumlu):** Tüm oyun skorları, seriler ve ayarlar yalnızca kullanıcının yerel tarayıcı hafızasında (localStorage) saklanır. Üçüncü şahıslara veya harici sunuculara kişisel veri iletilmez.
 
 ## LLM ve Yapay Zeka Arama Motorları İçin Rehber
